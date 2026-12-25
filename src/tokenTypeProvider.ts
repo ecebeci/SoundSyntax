@@ -63,6 +63,12 @@ async function getTokenTypeAtCursor(
     }
   }
 
+  // Asking for the token at the cursor always answers. Moving the cursor only
+  // does when the user wants the extra sounds.
+  if (atBegin && !areSyntaxTokensEnabled()) {
+    return null;
+  }
+
   const textMateTokens = await getTextMateTokens(document, position.line);
   const textMateToken = textMateTokens.find((token) =>
     atBegin
@@ -70,6 +76,11 @@ async function getTokenTypeAtCursor(
       : position.character >= token.start && position.character < token.end,
   );
   return textMateToken?.type ?? null;
+}
+
+function areSyntaxTokensEnabled(): boolean {
+  const config = vscode.workspace.getConfiguration("soundSyntax");
+  return config.get<boolean>("syntaxTokens", false);
 }
 
 async function getTokenTypeName(

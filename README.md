@@ -12,12 +12,14 @@
 ## Extension Settings
 
 - `soundsyntax.enable`: Disable/enable this extension.
+- `soundSyntax.syntaxTokens`: Also play sounds for keywords, strings, numbers, comments, operators and punctuation in languages that do not report them, such as TypeScript. Off by default.
 - `soundsyntax.tokenTypes`: Configure the sounds for each syntax element.
 
 ## Extension Commands
 
 - `soundsyntax.currentTokenType` : Get the type of the token currently being hovered over.
 - `soundsyntax.setVolume` : Set the volume of the audio cues.
+- `soundSyntax.toggleSyntaxTokens` : Disable/enable the extra keyword, string, number and punctuation sounds.
 - `soundsyntax.toggle`: Disable/enable Sound Syntax.
 
 ## Contribution

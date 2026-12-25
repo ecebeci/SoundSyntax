@@ -8,11 +8,14 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - Bug Fixes
 
-  - Keywords, strings, numbers, comments, operators and punctuation now have sounds in languages without semantic tokens for them, such as TypeScript and JavaScript.
   - Function and method, and number and punctuation, no longer share the same sound.
   - Function and string sounds are longer, so they are easier to hear over a screen reader.
   - "Edit token information text" in the token settings now works.
   - Class sound is enabled by default.
+
+- Features
+
+  - Added the `soundSyntax.syntaxTokens` setting and a command to toggle it. It plays sounds for keywords, strings, numbers, comments, operators and punctuation in languages without semantic tokens for them, such as TypeScript and JavaScript. Off by default.
 
 - New Sounds
   - Added new sounds for type, parameter, property and comment tokens. Class, interface and enum use the type sound, field uses the property sound, and boolean and enum member use the number sound.

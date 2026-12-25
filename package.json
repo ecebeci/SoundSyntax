@@ -40,6 +40,10 @@
         "title": "Sound Syntax: Get Current Token Type"
       },
       {
+        "command": "soundSyntax.toggleSyntaxTokens",
+        "title": "Sound Syntax: Enable/Disable Keyword, String, Number and Punctuation Sounds"
+      },
+      {
         "command": "soundSyntax.tokenSettings",
         "title": "Sound Syntax: Token Settings"
       }
@@ -63,6 +67,11 @@
           "type": "boolean",
           "default": false,
           "description": "Disable/Enable All Notification Message"
+        },
+        "soundSyntax.syntaxTokens": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also play sounds for keywords, strings, numbers, comments, operators and punctuation in languages that do not report them, such as TypeScript. This plays many more sounds."
         },
         "soundSyntax.tokens": {
           "type": "array",

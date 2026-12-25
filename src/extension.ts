@@ -114,6 +114,25 @@ export function activate(context: vscode.ExtensionContext) {
     },
   );
 
+  vscode.commands.registerCommand(
+    "soundSyntax.toggleSyntaxTokens",
+    async () => {
+      const config = vscode.workspace.getConfiguration("soundSyntax");
+      const enabled = !config.get("syntaxTokens", false);
+      await config.update(
+        "syntaxTokens",
+        enabled,
+        vscode.ConfigurationTarget.Global,
+      );
+
+      vscode.window.showInformationMessage(
+        `Keyword, string, number and punctuation sounds ${
+          enabled ? "enabled" : "disabled"
+        }!`,
+      );
+    },
+  );
+
   vscode.commands.registerCommand("soundSyntax.setVolume", async () => {
     const volume = await vscode.window.showInputBox({
       placeHolder: "Enter volume level (1-100)",

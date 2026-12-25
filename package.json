@@ -40,6 +40,10 @@
         "title": "Sound Syntax: Get Current Token Type"
       },
       {
+        "command": "soundSyntax.toggleSyntaxTokens",
+        "title": "Sound Syntax: Enable/Disable Keyword, String, Number and Punctuation Sounds"
+      },
+      {
         "command": "soundSyntax.tokenSettings",
         "title": "Sound Syntax: Token Settings"
       }
@@ -63,6 +67,11 @@
           "type": "boolean",
           "default": false,
           "description": "Disable/Enable All Notification Message"
+        },
+        "soundSyntax.syntaxTokens": {
+          "type": "boolean",
+          "default": false,
+          "description": "Also play sounds for keywords, strings, numbers, comments, operators and punctuation in languages that do not report them, such as TypeScript. This plays many more sounds."
         },
         "soundSyntax.tokens": {
           "type": "array",
@@ -187,7 +196,7 @@
             },
             {
               "tokenLabel": "class",
-              "enableSound": false,
+              "enableSound": true,
               "enableInformation": true
             }
           ]
@@ -216,6 +225,8 @@
   },
   "dependencies": {
     "audio-decode": "^2.2.2",
-    "node-web-audio-api": "^0.21.3"
+    "node-web-audio-api": "^0.21.3",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
   }
 }

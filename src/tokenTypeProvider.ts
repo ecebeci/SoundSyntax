@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { getTextMateTokens } from "./textMateTokenProvider";
 
 const tokenCache: { [uri: string]: vscode.SemanticTokens } = {};
 
@@ -28,13 +29,13 @@ async function getTokenTypeAtCursor(
   let semanticTokens = getCachedTokens(cacheKey);
   if (!semanticTokens) {
     semanticTokens = await getSemanticTokens(document);
-    if (!semanticTokens) {
-      return undefined;
+    // The result is empty while the language server is still starting.
+    if (semanticTokens?.data.length) {
+      tokenCache[cacheKey] = semanticTokens;
     }
-    tokenCache[cacheKey] = semanticTokens;
   }
 
-  const tokens = semanticTokens.data;
+  const tokens = semanticTokens?.data ?? [];
   let currentLine = 0;
   let currentStartCharacter = 0;
   for (let i = 0; i < tokens.length; i += 5) {
@@ -62,7 +63,24 @@ async function getTokenTypeAtCursor(
     }
   }
 
-  return null;
+  // Asking for the token at the cursor always answers. Moving the cursor only
+  // does when the user wants the extra sounds.
+  if (atBegin && !areSyntaxTokensEnabled()) {
+    return null;
+  }
+
+  const textMateTokens = await getTextMateTokens(document, position.line);
+  const textMateToken = textMateTokens.find((token) =>
+    atBegin
+      ? position.character === token.start
+      : position.character >= token.start && position.character < token.end,
+  );
+  return textMateToken?.type ?? null;
+}
+
+function areSyntaxTokensEnabled(): boolean {
+  const config = vscode.workspace.getConfiguration("soundSyntax");
+  return config.get<boolean>("syntaxTokens", false);
 }
 
 async function getTokenTypeName(

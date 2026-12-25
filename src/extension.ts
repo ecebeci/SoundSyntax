@@ -22,6 +22,11 @@ import {
   getTokenTypeAtCursorStart,
   clearTokenCache,
 } from "./tokenTypeProvider";
+import {
+  clearTextMateCache,
+  invalidateTextMateLines,
+  resetTextMateGrammars,
+} from "./textMateTokenProvider";
 import type { ITokenConfiguration } from "./interfaces/ITokenConfiguration";
 
 export function activate(context: vscode.ExtensionContext) {
@@ -63,11 +68,17 @@ export function activate(context: vscode.ExtensionContext) {
   vscode.workspace.onDidChangeTextDocument((event) => {
     const documentUri = event.document.uri.toString();
     clearTokenCache(documentUri);
+    for (const change of event.contentChanges) {
+      invalidateTextMateLines(documentUri, change.range.start.line);
+    }
   });
+
+  vscode.extensions.onDidChange(resetTextMateGrammars);
 
   vscode.workspace.onDidCloseTextDocument((document) => {
     const documentUri = document.uri.toString();
     clearTokenCache(documentUri);
+    clearTextMateCache(documentUri);
   });
 
   vscode.commands.registerCommand("soundSyntax.toggle", async () => {
@@ -98,6 +109,25 @@ export function activate(context: vscode.ExtensionContext) {
       vscode.window.showInformationMessage(
         `Notification message ${
           !notificationMessage ? "enabled" : "disabled"
+        }!`,
+      );
+    },
+  );
+
+  vscode.commands.registerCommand(
+    "soundSyntax.toggleSyntaxTokens",
+    async () => {
+      const config = vscode.workspace.getConfiguration("soundSyntax");
+      const enabled = !config.get("syntaxTokens", false);
+      await config.update(
+        "syntaxTokens",
+        enabled,
+        vscode.ConfigurationTarget.Global,
+      );
+
+      vscode.window.showInformationMessage(
+        `Keyword, string, number and punctuation sounds ${
+          enabled ? "enabled" : "disabled"
         }!`,
       );
     },
@@ -209,17 +239,21 @@ async function configureExistingToken(
         const audioFilePath = await vscode.window.showInputBox({
           placeHolder: "Enter audio file path",
         });
+        if (audioFilePath === undefined) {
+          return;
+        }
         token.audioFilePath = audioFilePath || undefined;
         showMessage(`${token.tokenLabel} sound path has been updated`);
         break;
       }
-      case "Edit token information notification text": {
+      case "Edit token information text": {
         const overrideInformationText = await vscode.window.showInputBox({
           placeHolder: "Enter override information notification text",
         });
-        if (overrideInformationText) {
-          token.overrideInformationText = overrideInformationText;
+        if (overrideInformationText === undefined) {
+          return;
         }
+        token.overrideInformationText = overrideInformationText || undefined;
         showMessage(
           `${token.tokenLabel} information notification text has been updated`,
         );

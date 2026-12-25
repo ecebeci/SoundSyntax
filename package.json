@@ -187,7 +187,7 @@
             },
             {
               "tokenLabel": "class",
-              "enableSound": false,
+              "enableSound": true,
               "enableInformation": true
             }
           ]
@@ -216,6 +216,8 @@
   },
   "dependencies": {
     "audio-decode": "^2.2.2",
-    "node-web-audio-api": "^0.21.3"
+    "node-web-audio-api": "^0.21.3",
+    "vscode-oniguruma": "^2.0.1",
+    "vscode-textmate": "^9.4.1"
   }
 }

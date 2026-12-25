@@ -6,6 +6,16 @@ import { playSound } from "./audioPlayer";
 
 const defaultSoundPath = path.resolve(__dirname, "../sounds/default.wav");
 
+// Related token types share a sound, so there are fewer sounds to learn.
+const sharedSounds: { [tokenType: string]: string } = {
+  class: "type",
+  interface: "type",
+  enum: "type",
+  enumMember: "number",
+  boolean: "number",
+  field: "property",
+};
+
 export async function handleTokenType(tokenType: string) {
   const tokenConfig = getTokenConfiguration(tokenType);
   const notificationMessagesAllowed = isNotificationMessagesAllowed();
@@ -59,7 +69,7 @@ function resolveSoundPath(
 
   const specificSoundPath = path.resolve(
     __dirname,
-    `../sounds/${tokenType}.wav`,
+    `../sounds/${sharedSounds[tokenType] ?? tokenType}.wav`,
   );
   if (fs.existsSync(specificSoundPath)) {
     return specificSoundPath;

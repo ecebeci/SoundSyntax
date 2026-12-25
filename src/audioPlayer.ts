@@ -27,7 +27,9 @@ export async function playSound(filePath: string): Promise<void> {
 async function loadAudioBuffer(filePath: string): Promise<AudioBuffer> {
   const fileBuffer = fs.readFileSync(filePath);
   const audioDecode = (await import("audio-decode")).default;
-  const decoded = await audioDecode(fileBuffer.buffer);
+  // Small files share one memory block with other files in Node.js 24, so
+  // fileBuffer.buffer can start with another sound. Copy the bytes of this one.
+  const decoded = await audioDecode(new Uint8Array(fileBuffer).buffer);
   const audioBuffer = audioContext.createBuffer(
     decoded.numberOfChannels,
     decoded.length,

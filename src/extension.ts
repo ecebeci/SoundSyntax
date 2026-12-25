@@ -239,6 +239,9 @@ async function configureExistingToken(
         const audioFilePath = await vscode.window.showInputBox({
           placeHolder: "Enter audio file path",
         });
+        if (audioFilePath === undefined) {
+          return;
+        }
         token.audioFilePath = audioFilePath || undefined;
         showMessage(`${token.tokenLabel} sound path has been updated`);
         break;
@@ -247,9 +250,10 @@ async function configureExistingToken(
         const overrideInformationText = await vscode.window.showInputBox({
           placeHolder: "Enter override information notification text",
         });
-        if (overrideInformationText) {
-          token.overrideInformationText = overrideInformationText;
+        if (overrideInformationText === undefined) {
+          return;
         }
+        token.overrideInformationText = overrideInformationText || undefined;
         showMessage(
           `${token.tokenLabel} information notification text has been updated`,
         );

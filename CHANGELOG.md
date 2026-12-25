@@ -8,6 +8,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - Bug Fixes
 
+  - Fixed the wrong sound, or no sound, being played in recent VS Code versions.
+  - Pressing Escape in the token settings no longer deletes the sound path.
   - Function and method, and number and punctuation, no longer share the same sound.
   - Function and string sounds are longer, so they are easier to hear over a screen reader.
   - "Edit token information text" in the token settings now works.

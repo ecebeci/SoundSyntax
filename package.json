@@ -2,7 +2,7 @@
   "name": "soundsyntax",
   "displayName": "Sound Syntax",
   "description": "Sound Syntax is a Visual Studio Code extension that plays audio cues when the cursor hovers over beginning of token in your code.",
-  "version": "0.2.1",
+  "version": "0.3.0",
   "publisher": "EmreCebeci",
   "repository": {
     "type": "git",
@@ -212,7 +212,7 @@
     "lint": "npx @biomejs/biome lint --write src",
     "format": "npx @biomejs/biome format --write src",
     "test": "vscode-test",
-    "deploy": "npx vsce publish"
+    "deploy": "npx @vscode/vsce@4 publish"
   },
   "devDependencies": {
     "@biomejs/biome": "^1.9.4",

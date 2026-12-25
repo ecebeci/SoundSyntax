@@ -6,6 +6,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+## [0.3.0] - 25-12-2026
+
 - Bug Fixes
 
   - Fixed the wrong sound, or no sound, being played in recent VS Code versions.

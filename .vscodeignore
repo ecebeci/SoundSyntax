@@ -1,12 +1,14 @@
+# Only the bundle, sounds and icon are needed at run time.
+.github/**
 .vscode/**
 .vscode-test/**
+node_modules/**
+out/**
 src/**
 .gitignore
-.yarnrc
-vsc-extension-quickstart.md
-**/tsconfig.json
-**/eslint.config.mjs
+.vscode-test.*
+biome.json
+esbuild.mjs
+tsconfig.json
 **/*.map
-**/*.ts
-**/.vscode-test.*
-out/test/**
+*.vsix

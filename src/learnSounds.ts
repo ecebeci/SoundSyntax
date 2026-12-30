@@ -1,9 +1,13 @@
 import * as vscode from "vscode";
 import type { ITokenConfiguration } from "./interfaces/ITokenConfiguration";
-import { playTokenSound } from "./feedbackHandler";
+import { getSharedSound, playTokenSound } from "./feedbackHandler";
 
-// Lets a screen reader say the name first, so the sound is not hidden under it.
-const soundDelayMs = 700;
+// These let a screen reader finish first, so the sound is not hidden under the
+// speech. Measured with NVDA: a name takes up to 1.2 seconds at a slow rate. When
+// the list opens, NVDA also reads the editor, the hint and the first item.
+const soundDelayMs = 1200;
+const descriptionDelayMs = 600;
+const firstSoundDelayMs = 2500;
 
 /**
  * Shows a list of the token types and plays the sound of the selected one.
@@ -16,11 +20,10 @@ export function showLearnSounds() {
 
   const quickPick = vscode.window.createQuickPick();
   quickPick.title = "Sound Syntax: Learn Sounds";
-  quickPick.placeholder =
-    "Up and down arrows play each sound, Enter plays it again, Escape closes";
+  quickPick.placeholder = "Arrows play, Enter repeats";
   quickPick.items = tokens.map(({ tokenLabel, enableSound }) => ({
     label: tokenLabel,
-    description: enableSound ? undefined : "turned off",
+    description: describe(tokenLabel, enableSound),
   }));
 
   let timer: NodeJS.Timeout | undefined;
@@ -36,7 +39,12 @@ export function showLearnSounds() {
       );
     }
   };
-  quickPick.onDidChangeActive(([item]) => play(item, soundDelayMs));
+  let isFirst = true;
+  quickPick.onDidChangeActive(([item]) => {
+    const delay = soundDelayMs + (item?.description ? descriptionDelayMs : 0);
+    play(item, isFirst ? firstSoundDelayMs : delay);
+    isFirst = false;
+  });
   quickPick.onDidAccept(() => play(quickPick.activeItems[0], 0));
   quickPick.onDidHide(() => {
     isOpen = false;
@@ -44,4 +52,13 @@ export function showLearnSounds() {
     quickPick.dispose();
   });
   quickPick.show();
+}
+
+function describe(tokenType: string, enableSound: boolean): string | undefined {
+  const sharedSound = getSharedSound(tokenType);
+  const parts = [
+    ...(sharedSound ? [`same sound as ${sharedSound}`] : []),
+    ...(enableSound ? [] : ["turned off"]),
+  ];
+  return parts.join(", ") || undefined;
 }

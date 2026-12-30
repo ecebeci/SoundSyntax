@@ -8,8 +8,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - Features
   - "Learn Sounds" command: a list of code elements that plays the sound of each one as you move through it.
-  - "Turn Sounds Off" and "Turn Sounds On" replace "Disable/Enable Extension", and only the one that applies is in the Command Palette. Keyboard shortcuts for `soundSyntax.toggle` still work.
-  - "Say Current Token Type" replaces "Get Current Token Type" and now also answers in words, or says that there is no token.
+  - "Turn Sounds Off" and "Turn Sounds On" replace "Disable/Enable Extension", and say if the sounds were already on or off. Keyboard shortcuts for `soundSyntax.toggle` still work.
+  - "Say Current Token Type" replaces "Get Current Token Type" and now also answers in words, or says that there is no token. Its shortcut is Ctrl+K Ctrl+Y.
   - "Set Volume" starts with the current volume, accepts only numbers from 1 to 100, and confirms the change with a message and a sound.
   - The token settings say whether they will turn a sound on or off.
 - Bug Fixes

@@ -37,6 +37,13 @@ export function getTokenText(tokenType: string): string {
   return getTokenConfiguration(tokenType)?.overrideInformationText || tokenType;
 }
 
+/** The token type whose sound a token type uses, if it has none of its own. */
+export function getSharedSound(tokenType: string): string | undefined {
+  return getTokenConfiguration(tokenType)?.audioFilePath
+    ? undefined
+    : sharedSounds[tokenType];
+}
+
 /** Plays the sound of a token type, even if the user turned that type off. */
 export async function playTokenSound(
   tokenType: string,

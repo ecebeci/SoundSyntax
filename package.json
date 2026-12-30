@@ -251,19 +251,19 @@
     "menus": {
       "commandPalette": [
         {
-          "command": "soundSyntax.turnOff",
-          "when": "config.soundSyntax.enable"
-        },
-        {
-          "command": "soundSyntax.turnOn",
-          "when": "!config.soundSyntax.enable"
-        },
-        {
           "command": "soundSyntax.toggle",
           "when": "false"
         }
       ]
-    }
+    },
+    "keybindings": [
+      {
+        "command": "soundSyntax.currentTokenType",
+        "key": "ctrl+k ctrl+y",
+        "mac": "cmd+k cmd+y",
+        "when": "editorTextFocus && !inChatInput"
+      }
+    ]
   },
   "scripts": {
     "vscode:prepublish": "npm run compile && npm run bundle",

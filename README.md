@@ -7,15 +7,15 @@ This is an early version, and feedback from screen reader users is very welcome.
 ## Getting started with a screen reader
 
 1. Install **Sound Syntax** by Emre Cebeci from the Extensions view (Ctrl+Shift+X). It starts working right away.
-2. Open the Command Palette (Ctrl+Shift+P), type `learn sounds` and press Enter. Press the up and down arrows to move through the list. Your screen reader says the name of a code element, then you hear its sound. Enter plays the sound again, and Escape closes the list.
+2. Open the Command Palette (Ctrl+Shift+P), type `learn sounds` and press Enter. Press the up and down arrows to move through the list. Your screen reader says the name of a code element, and about a second later you hear its sound. Enter plays the sound again, and Escape closes the list.
 3. Open a code file and move around:
    - **Up and down arrows** play the sound of the first name on the line.
    - **Left and right arrows, and Ctrl with left or right,** play the sound of a name when the cursor reaches its start.
-4. If you hear a sound and are not sure what it means, open the Command Palette and run `Say Current Token Type`. It says the answer in words.
+4. If you hear a sound and are not sure what it means, press Ctrl+K and then Ctrl+Y. Your screen reader says the answer in words. The command is `Say Current Token Type`.
 
 To stop the sounds, run `Turn Sounds Off` from the Command Palette. `Turn Sounds On` brings them back.
 
-On a Mac, use Cmd instead of Ctrl in the shortcuts of steps 1 and 2.
+On a Mac, use Cmd instead of Ctrl in these shortcuts.
 
 ## What each sound means
 
@@ -45,15 +45,15 @@ These play in all languages only when extra sounds are on, because they are freq
 - Try a line with a function or variable name on it. Many lines have none.
 - Just after you open a file, the language support of VS Code may need a few seconds to start.
 - The sounds depend on the language support that you have installed. TypeScript and JavaScript work without another extension. In Python without a language extension, you hear definitions of functions and classes, but not variables.
-- Open the Command Palette and type `sound syntax`. If the list has `Turn Sounds On`, the sounds are off.
+- Run `Turn Sounds On` from the Command Palette. It says if the sounds were already on.
 
 ## Commands
 
 Open the Command Palette and type `sound syntax` to find all of them.
 
 - **Learn Sounds**: a list of code elements that plays the sound of each one.
-- **Turn Sounds Off** and **Turn Sounds On**: only the one that applies is in the list. For a keyboard shortcut, assign one to `soundSyntax.toggle` in `keybindings.json`.
-- **Say Current Token Type**: says what is at the cursor and plays its sound.
+- **Turn Sounds Off** and **Turn Sounds On**: they also say if nothing had to change. For a keyboard shortcut, assign one to `soundSyntax.toggle` in `keybindings.json`.
+- **Say Current Token Type** (Ctrl+K Ctrl+Y): says what is at the cursor and plays its sound.
 - **Set Volume**: a number from 1 to 100.
 - **Token Settings**: turn the sound of one code element on or off, or use your own sound file.
 - **Enable/Disable Keyword, String, Number and Punctuation Sounds**: the extra sounds. Off by default.

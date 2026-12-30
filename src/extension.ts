@@ -159,11 +159,14 @@ export function activate(context: vscode.ExtensionContext) {
   });
 
   const setEnabled = async (enabled: boolean) => {
+    // Both commands are always listed. With only one of them, typing "turn
+    // sounds on" while they are on would find "Turn Sounds Off" instead.
+    const already = enabled === isSoundSyntaxEnabled ? "already " : "";
     isSoundSyntaxEnabled = enabled;
     await vscode.workspace
       .getConfiguration("soundSyntax")
       .update("enable", enabled, vscode.ConfigurationTarget.Global);
-    showMessage(`Sound Syntax sounds are ${enabled ? "on" : "off"}`);
+    showMessage(`Sound Syntax sounds are ${already}${enabled ? "on" : "off"}`);
   };
   vscode.commands.registerCommand("soundSyntax.turnOn", () => setEnabled(true));
   vscode.commands.registerCommand("soundSyntax.turnOff", () =>
@@ -214,25 +217,15 @@ export function activate(context: vscode.ExtensionContext) {
   );
 
   vscode.commands.registerCommand("soundSyntax.setVolume", async () => {
-    const input = await vscode.window.showInputBox({
-      placeHolder: "Volume from 1 to 100",
-      prompt: "Volume from 1 to 100",
-      value: String(getVolume()),
-      validateInput: (text) => {
-        const volume = Number(text);
-        return Number.isInteger(volume) && volume >= 1 && volume <= 100
-          ? undefined
-          : "Type a whole number from 1 to 100";
-      },
-    });
-    if (input === undefined) {
+    const volume = await askVolume();
+    if (volume === undefined) {
       return;
     }
 
     await vscode.workspace
       .getConfiguration("soundSyntax")
-      .update("volume", Number(input), vscode.ConfigurationTarget.Global);
-    showMessage(`Volume is ${Number(input)}`);
+      .update("volume", volume, vscode.ConfigurationTarget.Global);
+    showMessage(`Volume is ${volume}`);
     playTokenSound("function");
   });
 
@@ -263,6 +256,39 @@ function areLineSoundsEnabled(): boolean {
   return vscode.workspace
     .getConfiguration("soundSyntax")
     .get<boolean>("lineSounds", true);
+}
+
+function askVolume(): Promise<number | undefined> {
+  const isVolume = (text: string) => {
+    const volume = Number(text);
+    return Number.isInteger(volume) && volume >= 1 && volume <= 100;
+  };
+
+  return new Promise((resolve) => {
+    const input = vscode.window.createInputBox();
+    input.placeholder = "Volume from 1 to 100";
+    input.value = String(getVolume());
+    input.valueSelection = [0, input.value.length];
+    input.onDidChangeValue((text) => {
+      input.validationMessage = isVolume(text)
+        ? undefined
+        : "Type a whole number from 1 to 100";
+    });
+    input.onDidAccept(() => {
+      if (isVolume(input.value)) {
+        resolve(Number(input.value));
+        input.hide();
+      } else {
+        // A screen reader speaks the error again only if its text is different.
+        input.validationMessage = `Not saved. "${input.value}" is not a whole number from 1 to 100`;
+      }
+    });
+    input.onDidHide(() => {
+      resolve(undefined);
+      input.dispose();
+    });
+    input.show();
+  });
 }
 
 async function updateTokensConfig(tokens: ITokenConfiguration[]) {
@@ -299,18 +325,23 @@ async function configureExistingToken(
   token: ITokenConfiguration,
   tokens: ITokenConfiguration[],
 ) {
-  const tokenConfigOption = await vscode.window.showQuickPick([
-    { label: `Turn sound ${token.enableSound ? "off" : "on"}` },
-    { label: `Turn information ${token.enableInformation ? "off" : "on"}` },
+  const tokenConfigOption = await vscode.window.showQuickPick(
+    [
+      { label: `Turn sound ${token.enableSound ? "off" : "on"}` },
+      { label: `Turn information ${token.enableInformation ? "off" : "on"}` },
+      {
+        label: "Edit token sound path",
+        description: "Edit token sound configuration",
+      },
+      {
+        label: "Edit token information text",
+        description: "Edit token information notification text",
+      },
+    ],
     {
-      label: "Edit token sound path",
-      description: "Edit token sound configuration",
+      placeHolder: `Settings for ${token.tokenLabel}`,
     },
-    {
-      label: "Edit token information text",
-      description: "Edit token information notification text",
-    },
-  ]);
+  );
 
   if (tokenConfigOption) {
     switch (tokenConfigOption.label) {
@@ -318,7 +349,7 @@ async function configureExistingToken(
       case "Turn sound on": {
         token.enableSound = !token.enableSound;
         showMessage(
-          `${token.tokenLabel} sound has been ${token.enableSound ? "enabled" : "disabled"}`,
+          `${token.tokenLabel} sound is ${token.enableSound ? "on" : "off"}`,
         );
         break;
       }
@@ -326,7 +357,7 @@ async function configureExistingToken(
       case "Turn information on": {
         token.enableInformation = !token.enableInformation;
         showMessage(
-          `${token.tokenLabel} information has been ${token.enableInformation ? "enabled" : "disabled"}`,
+          `${token.tokenLabel} information is ${token.enableInformation ? "on" : "off"}`,
         );
         break;
       }

@@ -4,9 +4,16 @@ import { AudioContext } from "node-web-audio-api";
 
 const audioContext: AudioContext = new AudioContext();
 
+// Stopping a sound at once makes a click, so it is faded out.
+const fadeOutSeconds = 0.01;
+let stopCurrentSound: (() => void) | undefined;
+
 /**
  * Plays a sound file. Loading it takes a moment, so `isWanted` is asked again
  * right before the sound starts.
+ *
+ * Only one sound plays at a time. When the cursor moves quickly, the newest
+ * sound matters most, because it tells where the cursor is now.
  */
 export async function playSound(
   filePath: string,
@@ -28,7 +35,14 @@ export async function playSound(
     gainNode.connect(audioContext.destination);
     source.connect(gainNode);
     source.buffer = audioBuffer;
+    stopCurrentSound?.();
     source.start(0);
+    stopCurrentSound = () => {
+      const now = audioContext.currentTime;
+      gainNode.gain.setValueAtTime(gainNode.gain.value, now);
+      gainNode.gain.linearRampToValueAtTime(0, now + fadeOutSeconds);
+      source.stop(now + fadeOutSeconds);
+    };
   } catch (error: unknown) {
     throw new Error(`AudioPlayer: ${error}`);
   }

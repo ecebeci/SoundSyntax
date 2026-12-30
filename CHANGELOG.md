@@ -7,6 +7,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ## Unreleased
 
 - Bug Fixes
+  - Sounds no longer overlap when the cursor moves quickly. A new sound stops the previous one.
   - A sound that is ready only after the cursor has moved on is no longer played.
   - Sounds start sooner after opening a file, because its tokens are loaded before the cursor moves.
   - Names such as functions and variables now have sounds in files without semantic tokens, such as TypeScript files over 100,000 characters.

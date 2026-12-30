@@ -16,12 +16,15 @@ const sharedSounds: { [tokenType: string]: string } = {
   field: "property",
 };
 
-export async function handleTokenType(tokenType: string) {
+export async function handleTokenType(
+  tokenType: string,
+  isWanted: () => boolean = () => true,
+) {
   const tokenConfig = getTokenConfiguration(tokenType);
   const notificationMessagesAllowed = isNotificationMessagesAllowed();
 
   if (!tokenConfig) {
-    await playSound(defaultSoundPath).catch((error: Error) => {
+    await playSound(defaultSoundPath, isWanted).catch((error: Error) => {
       vscode.window.showWarningMessage(
         `Error playing default sound: ${error.message}`,
       );
@@ -37,7 +40,7 @@ export async function handleTokenType(tokenType: string) {
   if (tokenConfig.enableSound) {
     const soundPath = resolveSoundPath(tokenConfig, tokenType);
     if (soundPath) {
-      await playSound(soundPath).catch((error: Error) => {
+      await playSound(soundPath, isWanted).catch((error: Error) => {
         vscode.window.showWarningMessage(
           `Error playing sound: ${error.message}`,
         );

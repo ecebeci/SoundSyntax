@@ -4,13 +4,23 @@ import { AudioContext } from "node-web-audio-api";
 
 const audioContext: AudioContext = new AudioContext();
 
-export async function playSound(filePath: string): Promise<void> {
+/**
+ * Plays a sound file. Loading it takes a moment, so `isWanted` is asked again
+ * right before the sound starts.
+ */
+export async function playSound(
+  filePath: string,
+  isWanted: () => boolean,
+): Promise<void> {
   if (!fs.existsSync(filePath)) {
     throw new Error(`Sound file not found: ${filePath}`);
   }
 
   try {
     const audioBuffer = await loadAudioBuffer(filePath);
+    if (!isWanted()) {
+      return;
+    }
     const source = audioContext.createBufferSource();
     const gainNode = audioContext.createGain();
     const volume = getVolume();

@@ -43,14 +43,14 @@ export function activate(context: vscode.ExtensionContext) {
     const editor = event.textEditor;
     const activeEditor = vscode.window.activeTextEditor;
     const position = editor.selection.active;
-    const tokenType = await getTokenTypeAtCursorStart(editor);
     // The answer can take seconds. A sound for a place that the cursor has
     // left would be mistaken for the token at the cursor now.
-    const cursorMoved =
-      vscode.window.activeTextEditor !== activeEditor ||
-      !editor.selection.active.isEqual(position);
-    if (tokenType && !cursorMoved) {
-      handleTokenType(tokenType);
+    const isCursorStillThere = () =>
+      vscode.window.activeTextEditor === activeEditor &&
+      editor.selection.active.isEqual(position);
+    const tokenType = await getTokenTypeAtCursorStart(editor);
+    if (tokenType && isCursorStillThere()) {
+      handleTokenType(tokenType, isCursorStillThere);
     }
   });
 

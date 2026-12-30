@@ -21,6 +21,7 @@ import {
   getTokenTypeAtCursorHover,
   getTokenTypeAtCursorStart,
   clearTokenCache,
+  preloadTokens,
 } from "./tokenTypeProvider";
 import {
   clearTextMateCache,
@@ -40,11 +41,26 @@ export function activate(context: vscode.ExtensionContext) {
     }
 
     const editor = event.textEditor;
+    const activeEditor = vscode.window.activeTextEditor;
+    const position = editor.selection.active;
     const tokenType = await getTokenTypeAtCursorStart(editor);
-    if (tokenType) {
+    // The answer can take seconds. A sound for a place that the cursor has
+    // left would be mistaken for the token at the cursor now.
+    const cursorMoved =
+      vscode.window.activeTextEditor !== activeEditor ||
+      !editor.selection.active.isEqual(position);
+    if (tokenType && !cursorMoved) {
       handleTokenType(tokenType);
     }
   });
+
+  const preloadActiveEditor = (editor: vscode.TextEditor | undefined) => {
+    if (isSoundSyntaxEnabled && editor) {
+      preloadTokens(editor.document);
+    }
+  };
+  vscode.window.onDidChangeActiveTextEditor(preloadActiveEditor);
+  preloadActiveEditor(vscode.window.activeTextEditor);
 
   vscode.commands.registerCommand("soundSyntax.currentTokenType", async () => {
     const editor = vscode.window.activeTextEditor;

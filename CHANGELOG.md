@@ -6,6 +6,9 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+- Bug Fixes
+  - A sound that is ready only after the cursor has moved on is no longer played.
+  - Sounds start sooner after opening a file, because its tokens are loaded before the cursor moves.
 - Improvements
   - All sounds now play at about the same loudness. The variable sound was much louder than the others, and the keyword, operator and number sounds were quieter.
   - The extension is bundled, so it is about 25% smaller to download and installs 30 files instead of 372.

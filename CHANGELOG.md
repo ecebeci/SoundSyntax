@@ -6,6 +6,10 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+- Bug Fixes
+  - A sound that is ready only after the cursor has moved on is no longer played.
+  - Sounds start sooner after opening a file, because its tokens are loaded before the cursor moves.
+
 ## [0.3.0] - 25-12-2026
 
 - Bug Fixes

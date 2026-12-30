@@ -1,7 +1,14 @@
 import * as vscode from "vscode";
 import { getTextMateTokens } from "./textMateTokenProvider";
 
-const tokenCache: { [uri: string]: vscode.SemanticTokens } = {};
+interface ITokenRequest {
+  version: number;
+  tokens: Promise<vscode.SemanticTokens | undefined>;
+}
+
+// Holds running requests too, so that moving the cursor while the language
+// server is still answering does not ask for the same tokens again.
+const tokenRequests = new Map<string, ITokenRequest>();
 
 export function getTokenTypeAtCursorStart(
   editor: vscode.TextEditor,
@@ -25,16 +32,7 @@ async function getTokenTypeAtCursor(
   if (!document) {
     return undefined;
   }
-  const cacheKey = document.uri.toString();
-  let semanticTokens = getCachedTokens(cacheKey);
-  if (!semanticTokens) {
-    semanticTokens = await getSemanticTokens(document);
-    // The result is empty while the language server is still starting.
-    if (semanticTokens?.data.length) {
-      tokenCache[cacheKey] = semanticTokens;
-    }
-  }
-
+  const semanticTokens = await requestSemanticTokens(document);
   const tokens = semanticTokens?.data ?? [];
   let currentLine = 0;
   let currentStartCharacter = 0;
@@ -78,6 +76,17 @@ async function getTokenTypeAtCursor(
   return textMateToken?.type ?? null;
 }
 
+/**
+ * Asks for the tokens of a document before the cursor moves in it. The first
+ * answer of a language server can take seconds.
+ */
+export async function preloadTokens(document: vscode.TextDocument) {
+  await requestSemanticTokens(document);
+  if (areSyntaxTokensEnabled()) {
+    await getTextMateTokens(document, 0);
+  }
+}
+
 function areSyntaxTokensEnabled(): boolean {
   const config = vscode.workspace.getConfiguration("soundSyntax");
   return config.get<boolean>("syntaxTokens", false);
@@ -92,6 +101,29 @@ async function getTokenTypeName(
   >("vscode.provideDocumentSemanticTokensLegend", uri);
 
   return semanticTokensLegend?.tokenTypes[tokenType] || "unknown";
+}
+
+function requestSemanticTokens(
+  document: vscode.TextDocument,
+): Promise<vscode.SemanticTokens | undefined> {
+  const key = document.uri.toString();
+  const current = tokenRequests.get(key);
+  if (current?.version === document.version) {
+    return current.tokens;
+  }
+
+  const request: ITokenRequest = {
+    version: document.version,
+    tokens: getSemanticTokens(document).then((tokens) => {
+      // The result is empty while the language server is still starting.
+      if (!tokens?.data.length && tokenRequests.get(key) === request) {
+        tokenRequests.delete(key);
+      }
+      return tokens;
+    }),
+  };
+  tokenRequests.set(key, request);
+  return request.tokens;
 }
 
 async function getSemanticTokens(
@@ -116,10 +148,6 @@ async function getSemanticTokens(
   return semanticTokens;
 }
 
-function getCachedTokens(uri: string): vscode.SemanticTokens | undefined {
-  return tokenCache[uri];
-}
-
 export function clearTokenCache(uri: string) {
-  delete tokenCache[uri];
+  tokenRequests.delete(uri);
 }

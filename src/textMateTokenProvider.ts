@@ -131,9 +131,7 @@ let onigurumaLoader: Promise<void> | undefined;
 
 async function loadOniguruma() {
   onigurumaLoader ??= fs.promises
-    .readFile(
-      path.join(path.dirname(require.resolve("vscode-oniguruma")), "onig.wasm"),
-    )
+    .readFile(path.join(__dirname, "onig.wasm"))
     .then((wasm) => oniguruma.loadWASM(wasm));
   await onigurumaLoader;
   return {

@@ -17,7 +17,9 @@ along with this program.  If not, see <https://www.gnu.org/licenses/>.
 */
 import * as vscode from "vscode";
 import { handleTokenType } from "./feedbackHandler";
+import { isLineMovement } from "./lineMovement";
 import {
+  getFirstNameTypeOnLine,
   getTokenTypeAtCursorHover,
   getTokenTypeAtCursorStart,
   clearTokenCache,
@@ -35,7 +37,22 @@ export function activate(context: vscode.ExtensionContext) {
     .getConfiguration()
     .get("soundSyntax.enable", false);
 
+  // Where the cursor was before, to tell a move to another line.
+  const lastCursors = new WeakMap<
+    vscode.TextEditor,
+    { position: vscode.Position; version: number }
+  >();
+  const rememberCursor = (editor: vscode.TextEditor) => {
+    const last = lastCursors.get(editor);
+    lastCursors.set(editor, {
+      position: editor.selection.active,
+      version: editor.document.version,
+    });
+    return last;
+  };
+
   vscode.window.onDidChangeTextEditorSelection(async (event) => {
+    const last = rememberCursor(event.textEditor);
     if (!isSoundSyntaxEnabled) {
       return;
     }
@@ -48,19 +65,43 @@ export function activate(context: vscode.ExtensionContext) {
     const isCursorStillThere = () =>
       vscode.window.activeTextEditor === activeEditor &&
       editor.selection.active.isEqual(position);
-    const tokenType = await getTokenTypeAtCursorStart(editor);
+    const { document } = editor;
+    // Typing, clicking and selecting text are not moving by line.
+    const movedByLine =
+      last !== undefined &&
+      last.version === document.version &&
+      editor.selection.isEmpty &&
+      event.kind !== vscode.TextEditorSelectionChangeKind.Mouse &&
+      isLineMovement(
+        last.position,
+        document.lineAt(last.position.line).text,
+        position,
+        document.lineAt(position.line).text,
+      );
+
+    let tokenType = await getTokenTypeAtCursorStart(editor);
+    if (!tokenType && movedByLine && areLineSoundsEnabled()) {
+      if (!isCursorStillThere()) {
+        return;
+      }
+      tokenType = await getFirstNameTypeOnLine(editor);
+    }
     if (tokenType && isCursorStillThere()) {
       handleTokenType(tokenType, isCursorStillThere);
     }
   });
 
-  const preloadActiveEditor = (editor: vscode.TextEditor | undefined) => {
-    if (isSoundSyntaxEnabled && editor) {
+  const prepareActiveEditor = (editor: vscode.TextEditor | undefined) => {
+    if (!editor) {
+      return;
+    }
+    rememberCursor(editor);
+    if (isSoundSyntaxEnabled) {
       preloadTokens(editor.document);
     }
   };
-  vscode.window.onDidChangeActiveTextEditor(preloadActiveEditor);
-  preloadActiveEditor(vscode.window.activeTextEditor);
+  vscode.window.onDidChangeActiveTextEditor(prepareActiveEditor);
+  prepareActiveEditor(vscode.window.activeTextEditor);
 
   vscode.commands.registerCommand("soundSyntax.currentTokenType", async () => {
     const editor = vscode.window.activeTextEditor;
@@ -181,6 +222,12 @@ export function activate(context: vscode.ExtensionContext) {
       }
     }
   });
+}
+
+function areLineSoundsEnabled(): boolean {
+  return vscode.workspace
+    .getConfiguration("soundSyntax")
+    .get<boolean>("lineSounds", true);
 }
 
 async function updateTokensConfig(tokens: ITokenConfiguration[]) {

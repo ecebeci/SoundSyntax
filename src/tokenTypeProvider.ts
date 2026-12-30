@@ -23,6 +23,39 @@ export function getTokenTypeAtCursorHover(
   return getTokenTypeAtCursor(editor, false);
 }
 
+/**
+ * Returns the type of the first name on the line of the cursor. Moving by line
+ * mostly ends on an indent, a bracket or a keyword, which have no sound.
+ */
+export async function getFirstNameTypeOnLine(
+  editor: vscode.TextEditor,
+): Promise<string | undefined> {
+  const { document } = editor;
+  const lineNumber = editor.selection.active.line;
+  const tokens = (await requestSemanticTokens(document))?.data ?? [];
+
+  if (tokens.length === 0) {
+    const textMateTokens = await getTextMateTokens(document, lineNumber);
+    return textMateTokens.find((token) => !isSyntaxTokenType(token.type))?.type;
+  }
+
+  const typesOnLine: number[] = [];
+  let currentLine = 0;
+  for (let i = 0; i < tokens.length && currentLine <= lineNumber; i += 5) {
+    currentLine += tokens[i];
+    if (currentLine === lineNumber) {
+      typesOnLine.push(tokens[i + 3]);
+    }
+  }
+  for (const type of typesOnLine) {
+    const name = await getTokenTypeName(document.uri, type);
+    if (name && !isSyntaxTokenType(name)) {
+      return name;
+    }
+  }
+  return undefined;
+}
+
 async function getTokenTypeAtCursor(
   editor: vscode.TextEditor,
   atBegin: boolean,

@@ -1,12 +1,15 @@
 {
   "name": "soundsyntax",
   "displayName": "Sound Syntax",
-  "description": "Sound Syntax is a Visual Studio Code extension that plays audio cues when the cursor hovers over beginning of token in your code.",
+  "description": "Hear what is at the cursor: short sounds for functions, variables, types and other code, made for screen reader users such as NVDA users.",
   "version": "0.3.2",
   "publisher": "EmreCebeci",
   "repository": {
     "type": "git",
     "url": "https://github.com/ecebeci/SoundSyntax"
+  },
+  "bugs": {
+    "url": "https://github.com/ecebeci/SoundSyntax/issues"
   },
   "engines": {
     "vscode": "^1.94.0"
@@ -14,9 +17,34 @@
   "categories": [
     "Other"
   ],
+  "keywords": [
+    "accessibility",
+    "a11y",
+    "screen reader",
+    "blind",
+    "low vision",
+    "nvda",
+    "jaws",
+    "voiceover",
+    "audio",
+    "sound",
+    "earcon"
+  ],
   "icon": "images/icon.png",
   "pricing": "Free",
   "license": "GPL-3.0-only",
+  "extensionKind": [
+    "ui"
+  ],
+  "capabilities": {
+    "untrustedWorkspaces": {
+      "supported": "limited",
+      "description": "Sounds work. Sound settings of this folder, which can point to other sound files, are ignored until you trust it.",
+      "restrictedConfigurations": [
+        "soundSyntax.tokens"
+      ]
+    }
+  },
   "activationEvents": [
     "onStartupFinished"
   ],
@@ -24,8 +52,20 @@
   "contributes": {
     "commands": [
       {
+        "command": "soundSyntax.turnOff",
+        "title": "Sound Syntax: Turn Sounds Off"
+      },
+      {
+        "command": "soundSyntax.turnOn",
+        "title": "Sound Syntax: Turn Sounds On"
+      },
+      {
+        "command": "soundSyntax.learnSounds",
+        "title": "Sound Syntax: Learn Sounds"
+      },
+      {
         "command": "soundSyntax.toggle",
-        "title": "Sound Syntax: Disable/Enable Extension"
+        "title": "Sound Syntax: Turn Sounds On or Off"
       },
       {
         "command": "soundSyntax.setVolume",
@@ -37,7 +77,7 @@
       },
       {
         "command": "soundSyntax.currentTokenType",
-        "title": "Sound Syntax: Get Current Token Type"
+        "title": "Sound Syntax: Say Current Token Type"
       },
       {
         "command": "soundSyntax.toggleSyntaxTokens",
@@ -207,6 +247,22 @@
           ]
         }
       }
+    },
+    "menus": {
+      "commandPalette": [
+        {
+          "command": "soundSyntax.turnOff",
+          "when": "config.soundSyntax.enable"
+        },
+        {
+          "command": "soundSyntax.turnOn",
+          "when": "!config.soundSyntax.enable"
+        },
+        {
+          "command": "soundSyntax.toggle",
+          "when": "false"
+        }
+      ]
     }
   },
   "scripts": {

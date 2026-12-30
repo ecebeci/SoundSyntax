@@ -6,6 +6,17 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+- Features
+  - "Learn Sounds" command: a list of code elements that plays the sound of each one as you move through it.
+  - "Turn Sounds Off" and "Turn Sounds On" replace "Disable/Enable Extension", and only the one that applies is in the Command Palette. Keyboard shortcuts for `soundSyntax.toggle` still work.
+  - "Say Current Token Type" replaces "Get Current Token Type" and now also answers in words, or says that there is no token.
+  - "Set Volume" starts with the current volume, accepts only numbers from 1 to 100, and confirms the change with a message and a sound.
+  - The token settings say whether they will turn a sound on or off.
+- Bug Fixes
+  - Sounds now work in folders that you have not trusted yet (Restricted Mode).
+  - Without a sound device, the commands no longer fail. One message says that sounds cannot play.
+  - The extension runs on your own computer when you work in WSL, over SSH or in a container, where its sounds could not be heard before.
+
 ## [0.3.2] - 30-12-2026
 
 - Features

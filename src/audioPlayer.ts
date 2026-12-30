@@ -2,7 +2,14 @@ import * as vscode from "vscode";
 import * as fs from "node:fs";
 import { AudioContext } from "node-web-audio-api";
 
-const audioContext: AudioContext = new AudioContext();
+// Opened with the first sound. Without an audio device this throws, and at the
+// top of the file that would stop every command of the extension from working.
+let audioContext: AudioContext | undefined;
+
+function getAudioContext(): AudioContext {
+  audioContext ??= new AudioContext();
+  return audioContext;
+}
 
 // Stopping a sound at once makes a click, so it is faded out.
 const fadeOutSeconds = 0.01;
@@ -24,14 +31,14 @@ export async function playSound(
   }
 
   try {
-    const audioBuffer = await loadAudioBuffer(filePath);
+    const audioContext = getAudioContext();
+    const audioBuffer = await loadAudioBuffer(filePath, audioContext);
     if (!isWanted()) {
       return;
     }
     const source = audioContext.createBufferSource();
     const gainNode = audioContext.createGain();
-    const volume = getVolume();
-    gainNode.gain.value = volume ? volume / 100 : 1;
+    gainNode.gain.value = getVolume() / 100;
     gainNode.connect(audioContext.destination);
     source.connect(gainNode);
     source.buffer = audioBuffer;
@@ -48,7 +55,10 @@ export async function playSound(
   }
 }
 
-async function loadAudioBuffer(filePath: string): Promise<AudioBuffer> {
+async function loadAudioBuffer(
+  filePath: string,
+  audioContext: AudioContext,
+): Promise<AudioBuffer> {
   const fileBuffer = fs.readFileSync(filePath);
   const audioDecode = (await import("audio-decode")).default;
   // Small files share one memory block with other files in Node.js 24, so
@@ -66,7 +76,9 @@ async function loadAudioBuffer(filePath: string): Promise<AudioBuffer> {
   return audioBuffer;
 }
 
-function getVolume(): number {
+export function getVolume(): number {
   const config = vscode.workspace.getConfiguration("soundSyntax");
-  return config.get<number>("volume") || 100;
+  // Versions up to 0.3.2 saved any text that was typed as the volume.
+  const volume = Number(config.get("volume"));
+  return volume >= 1 && volume <= 100 ? volume : 100;
 }

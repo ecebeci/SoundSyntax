@@ -16,35 +16,42 @@ const sharedSounds: { [tokenType: string]: string } = {
   field: "property",
 };
 
+let hasReportedSoundError = false;
+
 export async function handleTokenType(
   tokenType: string,
   isWanted: () => boolean = () => true,
 ) {
   const tokenConfig = getTokenConfiguration(tokenType);
-  const notificationMessagesAllowed = isNotificationMessagesAllowed();
 
-  if (!tokenConfig) {
-    await playSound(defaultSoundPath, isWanted).catch((error: Error) => {
+  if (isNotificationMessagesAllowed() && tokenConfig?.enableInformation) {
+    vscode.window.showInformationMessage(getTokenText(tokenType));
+  }
+  if (!tokenConfig || tokenConfig.enableSound) {
+    await playTokenSound(tokenType, isWanted);
+  }
+}
+
+/** The name of a token type, or the text that the user chose for it. */
+export function getTokenText(tokenType: string): string {
+  return getTokenConfiguration(tokenType)?.overrideInformationText || tokenType;
+}
+
+/** Plays the sound of a token type, even if the user turned that type off. */
+export async function playTokenSound(
+  tokenType: string,
+  isWanted: () => boolean = () => true,
+) {
+  try {
+    await playSound(resolveSoundPath(tokenType), isWanted);
+    hasReportedSoundError = false;
+  } catch (error: unknown) {
+    // A screen reader speaks this message, so it must not come on every move.
+    if (!hasReportedSoundError) {
+      hasReportedSoundError = true;
       vscode.window.showWarningMessage(
-        `Error playing default sound: ${error.message}`,
+        `Sound Syntax cannot play sounds. Check that a sound device is connected. ${error}`,
       );
-    });
-    return;
-  }
-
-  if (notificationMessagesAllowed && tokenConfig.enableInformation) {
-    const message = tokenConfig.overrideInformationText || tokenType;
-    vscode.window.showInformationMessage(message);
-  }
-
-  if (tokenConfig.enableSound) {
-    const soundPath = resolveSoundPath(tokenConfig, tokenType);
-    if (soundPath) {
-      await playSound(soundPath, isWanted).catch((error: Error) => {
-        vscode.window.showWarningMessage(
-          `Error playing sound: ${error.message}`,
-        );
-      });
     }
   }
 }
@@ -62,21 +69,17 @@ function isNotificationMessagesAllowed(): boolean {
   return config.get<boolean>("notificationMessage", false);
 }
 
-function resolveSoundPath(
-  tokenConfig: ITokenConfiguration,
-  tokenType: string,
-): string | null {
-  if (tokenConfig.audioFilePath) {
-    return tokenConfig.audioFilePath;
+function resolveSoundPath(tokenType: string): string {
+  const audioFilePath = getTokenConfiguration(tokenType)?.audioFilePath;
+  if (audioFilePath) {
+    return audioFilePath;
   }
 
   const specificSoundPath = path.resolve(
     __dirname,
     `../sounds/${sharedSounds[tokenType] ?? tokenType}.wav`,
   );
-  if (fs.existsSync(specificSoundPath)) {
-    return specificSoundPath;
-  }
-
-  return defaultSoundPath;
+  return fs.existsSync(specificSoundPath)
+    ? specificSoundPath
+    : defaultSoundPath;
 }

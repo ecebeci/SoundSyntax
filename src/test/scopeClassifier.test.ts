@@ -1,5 +1,9 @@
 import * as assert from "node:assert";
-import { classifyLine, classifyScopes } from "../scopeClassifier";
+import {
+  classifyLine,
+  classifyScopes,
+  isSyntaxTokenType,
+} from "../scopeClassifier";
 
 suite("scopeClassifier", () => {
   test("maps grammar scopes to token types", () => {
@@ -58,5 +62,14 @@ suite("scopeClassifier", () => {
       "meta.template.expression.ts",
     ];
     assert.strictEqual(classifyScopes(scopes, "x"), undefined);
+  });
+
+  test("tells names from the extra sounds", () => {
+    for (const type of ["function", "variable", "type", "property"]) {
+      assert.strictEqual(isSyntaxTokenType(type), false);
+    }
+    for (const type of ["keyword", "string", "number", "punctuation"]) {
+      assert.strictEqual(isSyntaxTokenType(type), true);
+    }
   });
 });

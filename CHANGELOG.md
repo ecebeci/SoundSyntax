@@ -10,6 +10,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
   - Sounds no longer overlap when the cursor moves quickly. A new sound stops the previous one.
   - A sound that is ready only after the cursor has moved on is no longer played.
   - Sounds start sooner after opening a file, because its tokens are loaded before the cursor moves.
+  - Names such as functions and variables now have sounds in files without semantic tokens, such as TypeScript files over 100,000 characters.
 - Improvements
   - All sounds now play at about the same loudness. The variable sound was much louder than the others, and the keyword, operator and number sounds were quieter.
   - The extension is bundled, so it is about 25% smaller to download and installs 30 files instead of 372.

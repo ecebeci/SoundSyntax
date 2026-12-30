@@ -20,7 +20,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 ## [0.3.2] - 30-12-2026
 
 - Features
-  - Moving to another line, such as with the up and down arrows, plays the sound of the first name on the line if there is no sound at the cursor. Turn it off with the `soundSyntax.lineSounds` setting.
+  - Moving to another line, such as with the up and down arrows, plays the sound of the first name on the line. Turn it off with the `soundSyntax.lineSounds` setting.
 
 ## [0.3.1] - 30-12-2026
 

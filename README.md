@@ -72,7 +72,7 @@ Open Settings (Ctrl+Comma) and type `sound syntax`.
 
 ## Known limits
 
-- It has been tested with NVDA on Windows by a sighted developer, not yet with JAWS, Narrator, VoiceOver or Orca.
+- It has been tested with NVDA on Windows, but not yet by people who use a screen reader every day. It has not been tested with JAWS, Narrator, VoiceOver or Orca.
 - The sound starts at about the same moment as the speech of your screen reader.
 - When you press keys very quickly, VS Code does not report every cursor move, so a sound can be missing.
 

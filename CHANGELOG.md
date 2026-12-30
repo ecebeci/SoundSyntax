@@ -6,6 +6,8 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+## [0.3.1] - 30-12-2026
+
 - Bug Fixes
   - Sounds no longer overlap when the cursor moves quickly. A new sound stops the previous one.
   - A sound that is ready only after the cursor has moved on is no longer played.

@@ -36,6 +36,21 @@ const scopeRules: [RegExp, string][] = [
   [/^(punctuation|meta\.brace)\b/, "punctuation"],
 ];
 
+// Sounds for these are extra, and off unless `soundSyntax.syntaxTokens` is on.
+const syntaxTokenTypes = new Set([
+  "comment",
+  "string",
+  "number",
+  "boolean",
+  "keyword",
+  "operator",
+  "punctuation",
+]);
+
+export function isSyntaxTokenType(type: string): boolean {
+  return syntaxTokenTypes.has(type);
+}
+
 // Code embedded in a string, such as `${name}`, is not part of the string.
 const embeddedCodeScope =
   /^(meta\.(template\.expression|embedded|interpolation)|source\.)/;

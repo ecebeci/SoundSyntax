@@ -37,18 +37,12 @@ const scopeRules: [RegExp, string][] = [
 ];
 
 // Sounds for these are extra, and off unless `soundSyntax.syntaxTokens` is on.
-const syntaxTokenTypes = new Set([
-  "comment",
-  "string",
-  "number",
-  "boolean",
-  "keyword",
-  "operator",
-  "punctuation",
-]);
+// Language servers have variants of these names, such as "controlKeyword".
+const syntaxTokenTypes =
+  /comment|string|number|boolean|keyword|operator|punctuation/i;
 
 export function isSyntaxTokenType(type: string): boolean {
-  return syntaxTokenTypes.has(type);
+  return syntaxTokenTypes.test(type);
 }
 
 // Code embedded in a string, such as `${name}`, is not part of the string.

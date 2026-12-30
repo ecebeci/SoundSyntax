@@ -8,6 +8,7 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 - Improvements
   - All sounds now play at about the same loudness. The variable sound was much louder than the others, and the keyword, operator and number sounds were quieter.
+  - The extension is bundled, so it is about 25% smaller to download and installs 30 files instead of 372.
 
 ## [0.3.0] - 25-12-2026
 

@@ -79,12 +79,24 @@ export function activate(context: vscode.ExtensionContext) {
         document.lineAt(position.line).text,
       );
 
-    let tokenType = await getTokenTypeAtCursorStart(editor);
-    if (!tokenType && movedByLine && areLineSoundsEnabled()) {
-      if (!isCursorStillThere()) {
-        return;
+    // A screen reader reads the line after a key such as the down arrow, but
+    // does not tell the column. The sound must not depend on it either.
+    // Other jumps, such as to a definition, go to an exact place.
+    const usedKeyboard =
+      event.kind === vscode.TextEditorSelectionChangeKind.Keyboard;
+    const lookups =
+      movedByLine && areLineSoundsEnabled()
+        ? usedKeyboard
+          ? [getFirstNameTypeOnLine, getTokenTypeAtCursorStart]
+          : [getTokenTypeAtCursorStart, getFirstNameTypeOnLine]
+        : [getTokenTypeAtCursorStart];
+
+    let tokenType: string | undefined | null;
+    for (const lookup of lookups) {
+      tokenType = await lookup(editor);
+      if (tokenType || !isCursorStillThere()) {
+        break;
       }
-      tokenType = await getFirstNameTypeOnLine(editor);
     }
     if (tokenType && isCursorStillThere()) {
       handleTokenType(tokenType, isCursorStillThere);

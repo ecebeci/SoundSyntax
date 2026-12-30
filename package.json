@@ -71,7 +71,7 @@
         "soundSyntax.lineSounds": {
           "type": "boolean",
           "default": true,
-          "description": "When moving to another line, such as with the up and down arrows, play the sound of the first name on the line if there is no sound at the cursor."
+          "description": "When moving to another line, such as with the up and down arrows, play the sound of the first name on the line."
         },
         "soundSyntax.syntaxTokens": {
           "type": "boolean",

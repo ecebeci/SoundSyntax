@@ -12,7 +12,7 @@
 ## Extension Settings
 
 - `soundsyntax.enable`: Disable/enable this extension.
-- `soundSyntax.lineSounds`: When moving to another line, play the sound of the first name on the line if there is no sound at the cursor. On by default.
+- `soundSyntax.lineSounds`: When moving to another line, play the sound of the first name on the line. On by default.
 - `soundSyntax.syntaxTokens`: Also play sounds for keywords, strings, numbers, comments, operators and punctuation in languages that do not report them, such as TypeScript. Off by default.
 - `soundsyntax.tokenTypes`: Configure the sounds for each syntax element.
 

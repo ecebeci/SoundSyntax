@@ -6,6 +6,9 @@ Check [Keep a Changelog](http://keepachangelog.com/) for recommendations on how 
 
 ## Unreleased
 
+- Improvements
+  - The extension is bundled, so it is about 25% smaller to download and installs 30 files instead of 372.
+
 ## [0.3.0] - 25-12-2026
 
 - Bug Fixes

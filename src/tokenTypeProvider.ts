@@ -1,4 +1,5 @@
 import * as vscode from "vscode";
+import { isSyntaxTokenType } from "./scopeClassifier";
 import { getTextMateTokens } from "./textMateTokenProvider";
 
 interface ITokenRequest {
@@ -62,8 +63,10 @@ async function getTokenTypeAtCursor(
   }
 
   // Asking for the token at the cursor always answers. Moving the cursor only
-  // does when the user wants the extra sounds.
-  if (atBegin && !areSyntaxTokensEnabled()) {
+  // does when the user wants the extra sounds, or when there are no semantic
+  // tokens at all. TypeScript has none for files over 100,000 characters.
+  const namesOnly = atBegin && !areSyntaxTokensEnabled();
+  if (namesOnly && tokens.length > 0) {
     return null;
   }
 
@@ -73,7 +76,10 @@ async function getTokenTypeAtCursor(
       ? position.character === token.start
       : position.character >= token.start && position.character < token.end,
   );
-  return textMateToken?.type ?? null;
+  if (!textMateToken || (namesOnly && isSyntaxTokenType(textMateToken.type))) {
+    return null;
+  }
+  return textMateToken.type;
 }
 
 /**
